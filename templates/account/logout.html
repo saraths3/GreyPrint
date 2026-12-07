@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign out · GreyPrint</title>
+    <link rel="stylesheet" href="{% static 'css/base/tokens.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/accounts/logout.css' %}" />
+</head>
+<body class="auth-body">
+
+    <div class="auth-glow auth-glow--green" aria-hidden="true"></div>
+    <div class="auth-glow auth-glow--aqua"  aria-hidden="true"></div>
+
+    <main class="auth-shell" role="main">
+
+        <a href="/" class="auth-brand" aria-label="GreyPrint home">
+            <span class="auth-brand__mark material-symbols-rounded">picture_as_pdf</span>
+            <span class="auth-brand__name">GreyPrint</span>
+        </a>
+
+        <section class="auth-card auth-card--compact" aria-labelledby="auth-title">
+
+            <div class="logout-icon" aria-hidden="true">
+                <span class="material-symbols-rounded">logout</span>
+            </div>
+
+            <header class="auth-card__header">
+                <h1 id="auth-title" class="auth-card__title">Sign out?</h1>
+                <p class="auth-card__subtitle">
+                    You'll need to sign back in to keep working on your PDFs.
+                </p>
+            </header>
+
+            {% if user.is_authenticated %}
+            <p class="logout-user">
+                Signed in as <strong>{{ user.get_username }}</strong>
+            </p>
+            {% endif %}
+
+            <div class="logout-actions">
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn--danger btn--block">
+                        <span class="material-symbols-rounded">logout</span>
+                        Yes, sign me out
+                    </button>
+                </form>
+
+                <a href="{% url 'home' %}" class="btn btn--ghost btn--block">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                    Cancel, take me back
+                </a>
+            </div>
+
+        </section>
+
+        <p class="auth-meta">© {% now "Y" %} GreyPrint · AI PDF Toolkit</p>
+    </main>
+</body>
+</html>

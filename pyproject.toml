@@ -9,8 +9,11 @@ authors = [
 requires-python = ">=3.15"
 dependencies = [
     "django>=6.1.4",
+    "django-allauth>=65.23.1",
     "pillow>=13.0.0",
+    "python-decouple>=3.8",
     "requests>=2.34.2",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]

@@ -1,0 +1,135 @@
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create account · GreyPrint</title>
+    <link rel="stylesheet" href="{% static 'css/base/tokens.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/accounts/signup.css' %}" />
+</head>
+<body class="auth-body">
+
+    <div class="auth-glow auth-glow--green" aria-hidden="true"></div>
+    <div class="auth-glow auth-glow--aqua"  aria-hidden="true"></div>
+
+    <main class="auth-shell" role="main">
+
+        <!-- Brand -->
+        <a href="/" class="auth-brand" aria-label="GreyPrint home">
+            <span class="auth-brand__mark material-symbols-rounded">picture_as_pdf</span>
+            <span class="auth-brand__name">GreyPrint</span>
+        </a>
+
+        <!-- Card -->
+        <section class="auth-card" aria-labelledby="auth-title">
+            <header class="auth-card__header">
+                <h1 id="auth-title" class="auth-card__title">Create your account</h1>
+                <p class="auth-card__subtitle">Start summarizing, translating &amp; extracting PDFs.</p>
+            </header>
+
+            <form method="post" action="" class="auth-form" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="auth-alert" role="alert">
+                        <span class="material-symbols-rounded">error</span>
+                        <div>{{ form.non_field_errors }}</div>
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% if field.field.widget.input_type == 'checkbox' %}
+                        <div class="auth-check {% if field.errors %}auth-field--error{% endif %}">
+                            <label class="auth-check__label" for="{{ field.id_for_label }}">
+                                {{ field }}
+                                <span class="auth-check__box" aria-hidden="true">
+                                    <span class="material-symbols-rounded">check</span>
+                                </span>
+                                <span class="auth-check__text">{{ field.label }}</span>
+                            </label>
+                            {% if field.errors %}<p class="auth-field__error">{{ field.errors|striptags }}</p>{% endif %}
+                        </div>
+                    {% else %}
+                        <div class="auth-field {% if field.errors %}auth-field--error{% endif %}">
+                            <label for="{{ field.id_for_label }}" class="auth-field__label">
+                                {{ field.label }}
+                            </label>
+
+                            <div class="auth-field__control">
+                                <span class="material-symbols-rounded auth-field__icon" aria-hidden="true">
+                                    {% with n=field.name|lower %}
+                                        {% if 'password' in n %}lock
+                                        {% elif 'email' in n %}mail
+                                        {% elif 'first' in n or 'last' in n %}badge
+                                        {% elif 'user' in n %}person
+                                        {% else %}edit
+                                        {% endif %}
+                                    {% endwith %}
+                                </span>
+                                {{ field }}
+                            </div>
+
+                            {% if field.help_text %}
+                                <div class="auth-hint">
+                                    <span class="material-symbols-rounded">info</span>
+                                    <div>{{ field.help_text|safe }}</div>
+                                </div>
+                            {% endif %}
+
+                            {% if field.errors %}
+                                <p class="auth-field__error">{{ field.errors|striptags }}</p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <button type="submit" class="btn btn--primary btn--block">
+                    <span class="material-symbols-rounded">person_add</span>
+                    Create account
+                </button>
+            </form>
+
+            <div class="auth-divider" role="separator" aria-hidden="true">
+                <span>or sign up with</span>
+            </div>
+
+            <!-- OAuth (GET-style links, safer than POST for allauth) -->
+            <div class="auth-oauth">
+                <a href="{% provider_login_url 'google' next='home' process='login' %}" class="btn btn--oauth">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path fill="#EA4335" d="M12 11v3.6h5.1c-.2 1.3-1.6 3.8-5.1 3.8-3.1 0-5.6-2.5-5.6-5.6S8.9 7.2 12 7.2c1.8 0 3 .8 3.7 1.4l2.5-2.4C16.6 4.7 14.5 4 12 4a8 8 0 1 0 0 16c4.6 0 7.6-3.2 7.6-7.7 0-.5 0-.9-.1-1.3H12z"/>
+                    </svg>
+                    Google
+                </a>
+
+                <a href="{% provider_login_url 'github' next='home' process='login' %}" class="btn btn--oauth">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+                        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.24 3.34.95.1-.74.4-1.24.73-1.53-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.35.77 1.05.77 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+                    </svg>
+                    GitHub
+                </a>
+            </div>
+
+            <p class="auth-card__footer">
+                Already have an account?
+                <a href="{% url 'account_login' %}">Sign in</a>
+            </p>
+        </section>
+
+        <p class="auth-meta">© {% now "Y" %} GreyPrint · AI PDF Toolkit</p>
+    </main>
+
+    <script>
+      document.querySelectorAll('.auth-field__control input').forEach(el => {
+        el.classList.add('auth-input');
+        if (el.type === 'password') el.setAttribute('autocomplete',
+          el.name.includes('confirm') || el.name.includes('verify') ? 'new-password' : 'new-password');
+        if (el.type === 'email') el.setAttribute('autocomplete', 'email');
+        if (el.name.includes('first')) el.setAttribute('autocomplete', 'given-name');
+        if (el.name.includes('last'))  el.setAttribute('autocomplete', 'family-name');
+      });
+    </script>
+</body>
+</html>
