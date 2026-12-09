@@ -1,4 +1,40 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from .models import Document
+from .forms import DocumentUploadForm
+from django.contrib.auth.decorators import login_required
+from django.conf import settings
+
+
+
+User = settings.AUTH_USER_MODEL
 
 def home_view(request):
     return render(request, 'core/home.html')
+
+@login_required(login_url='home')
+def dashboard_view(request):
+    context = {
+        "total_pdfs":      124,
+        "total_converted": 118,
+        "total_failed":    6,
+        "storage_used":    "45 MB",
+        "recent_jobs":     [],
+    }
+    return render(request, "core/dashboard.html", context)
+
+@login_required(login_url='home')
+def files_view(request):
+    form = DocumentUploadForm()
+    if request.method == 'POST':
+        if request.user.is_authenticated:
+            form = DocumentUploadForm(request.POST, request.FILES)
+            if form.is_valid():
+                document = form.save(commit=False)
+                document.user = request.user
+                document.save()
+                return redirect('files')
+    context = {
+        'form': form
+    }
+    return render(request, 'core/files.html', context)
+

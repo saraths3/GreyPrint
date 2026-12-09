@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{% block title %}GreyPrint{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/base/tokens.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/base/base.css' %}" />
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <!-- ========== TOP NAV (3-column) ========== -->
+    <header class="nav">
+        <div class="nav__inner">
+            <!-- LEFT: brand -->
+            <a href="{% url 'home' %}" class="nav__brand">
+                <span class="material-symbols-rounded nav__logo">picture_as_pdf</span>
+                <span class="nav__name">GreyPrint</span>
+            </a>
+
+            <!-- CENTER: links (Desktop) -->
+            <nav class="nav__links">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">Workspace</a>
+                    <a href="{% url 'files' %}" class="{% if request.resolver_match.url_name == 'files' %}is-active{% endif %}">Files</a>
+                    <a href="#">History</a>
+                {% else %}
+                    <a href="#features">Features</a>
+                    <a href="#how">How it works</a>
+                    <a href="#faq">FAQ</a>
+                {% endif %}
+            </nav>
+
+            <!-- RIGHT: auth & credits -->
+            <div class="nav__auth">
+                {% if user.is_authenticated %}
+                    <!-- Credit Pill -->
+                    {% if credits > 0 %}
+                        <div class="nav__credits">
+                            <span class="material-symbols-rounded">bolt</span>
+                            <span>{{ credits }}</span>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'buy_credits' %}" class="nav__credits nav__credits--empty">
+                            <span class="material-symbols-rounded">add_circle</span>
+                            <span class="nav__credits-text">Buy Credits</span>
+                        </a>
+                    {% endif %}
+
+                    <!-- Dashboard Button -->
+                    <a href="{% url 'dashboard' %}" class="btn btn--primary">
+                        <span class="material-symbols-rounded">dashboard</span>
+                        <span class="nav__auth-label">Dashboard</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'account_login' %}" class="btn btn--ghost">Sign in</a>
+                    <a href="{% url 'account_signup' %}" class="btn btn--primary">Get started</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ========== MOBILE BOTTOM BAR ========== -->
+    <nav class="bottom-nav">
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="bottom-nav__item {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+                <span class="material-symbols-rounded">dashboard</span>
+                <span>Home</span>
+            </a>
+            <a href="{% url 'files' %}" class="bottom-nav__item {% if request.resolver_match.url_name == 'files' %}is-active{% endif %}">
+                <span class="material-symbols-rounded">folder_open</span>
+                <span>Files</span>
+            </a>
+            <a href="#" class="bottom-nav__item">
+                <span class="material-symbols-rounded">history</span>
+                <span>History</span>
+            </a>
+            <a href="{% url 'account_logout' %}" class="bottom-nav__item">
+                <span class="material-symbols-rounded">logout</span>
+                <span>Out</span>
+            </a>
+        {% else %}
+            <a href="{% url 'home' %}" class="bottom-nav__item {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">
+                <span class="material-symbols-rounded">home</span>
+                <span>Home</span>
+            </a>
+            <a href="#features" class="bottom-nav__item">
+                <span class="material-symbols-rounded">auto_awesome</span>
+                <span>Features</span>
+            </a>
+            <a href="#faq" class="bottom-nav__item">
+                <span class="material-symbols-rounded">help</span>
+                <span>FAQ</span>
+            </a>
+            <a href="{% url 'account_login' %}" class="bottom-nav__item">
+                <span class="material-symbols-rounded">login</span>
+                <span>Sign in</span>
+            </a>
+        {% endif %}
+    </nav>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

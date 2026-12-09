@@ -39,6 +39,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     
     REQUIRED_FIELDS = []
 
+    def get_full_name(self):
+        full_name = f'{self.first_name.strip()} {self.last_name.strip()}'
+        return full_name
+
     def __str__(self):
         return self.email
 

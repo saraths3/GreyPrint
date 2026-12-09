@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% block title %}Files · GreyPrint{% endblock %}
+    {% block extra_css %}
+        <link rel="stylesheet" href="{% static 'css/core/files.css' %}">
+    {% endblock extra_css %}
+</head>
+<body>
+    {% block content %}
+    <main>
+        <form action="" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <span>Upload Documents</span>
+            <div>
+                {{form.title}}
+            </div>
+            <div>
+                {{form.file}}
+            </div>
+            
+            <button type="submit">Store Document</button>
+        </form>
+    </main>
+    {% endblock content %}
+
+</body>
+</html>

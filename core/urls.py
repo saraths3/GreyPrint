@@ -1,5 +1,7 @@
 from django.urls import path
-from .views import home_view
+from .views import home_view, dashboard_view, files_view
 urlpatterns = [
-    path('', home_view, name='home')
+    path('', home_view, name='home'),
+    path('dashboard/', dashboard_view, name='dashboard'),
+    path('files/', files_view, name='files'),
 ]

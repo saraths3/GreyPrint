@@ -1,11 +1,171 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
-</head>
-<body>
-    
-</body>
-</html>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard · GreyPrint{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/core/dashboard.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="dash-main">
+
+    <!-- ============ HEADER ============ -->
+    <header class="dash-header">
+        <div class="dash-header__content">
+            <h1 class="dash-header__title">Workspace Overview</h1>
+            <p class="dash-header__sub">Welcome back, {{ user.first_name|default:"User" }}. Here is what's happening with your documents.</p>
+        </div>
+        <div class="dash-header__actions">
+            <a href="#" class="btn btn--primary">
+                <span class="material-symbols-rounded">add</span>
+                New Conversion
+            </a>
+        </div>
+    </header>
+
+    <!-- ============ KPI CARDS ============ -->
+    <section class="kpi-grid" aria-label="Workspace Statistics">
+        <div class="kpi-card">
+            <div class="kpi-card__header">
+                <span class="kpi-card__label">Total Documents</span>
+                <span class="material-symbols-rounded kpi-card__icon">description</span>
+            </div>
+            <div class="kpi-card__value">{{ total_pdfs }}</div>
+            <div class="kpi-card__meta">Lifetime uploads</div>
+        </div>
+
+        <div class="kpi-card kpi-card--success">
+            <div class="kpi-card__header">
+                <span class="kpi-card__label">Successful Jobs</span>
+                <span class="material-symbols-rounded kpi-card__icon">check_circle</span>
+            </div>
+            <div class="kpi-card__value">{{ total_converted }}</div>
+            <div class="kpi-card__meta">
+                <span class="text-success">98.4%</span> success rate
+            </div>
+        </div>
+
+        <div class="kpi-card kpi-card--danger">
+            <div class="kpi-card__header">
+                <span class="kpi-card__label">Failed Jobs</span>
+                <span class="material-symbols-rounded kpi-card__icon">error</span>
+            </div>
+            <div class="kpi-card__value">{{ total_failed }}</div>
+            <div class="kpi-card__meta">Requires attention</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-card__header">
+                <span class="kpi-card__label">Storage Used</span>
+                <span class="material-symbols-rounded kpi-card__icon">cloud</span>
+            </div>
+            <div class="kpi-card__value">{{ storage_used }}</div>
+            <div class="kpi-card__meta">of 1 GB limit</div>
+        </div>
+    </section>
+
+    <!-- ============ FEATURES GRID ============ -->
+    <section class="dash-section" aria-label="Available Tools">
+        <div class="dash-section__head">
+            <h2 class="dash-section__title">Conversion Tools</h2>
+            <span class="dash-section__sub">Select a tool to process your PDF</span>
+        </div>
+        
+        <div class="feature-grid">
+            <a href="#" class="feature-card">
+                <div class="feature-card__icon-wrapper feature-card__icon-wrapper--green">
+                    <span class="material-symbols-rounded">summarize</span>
+                </div>
+                <h3 class="feature-card__title">Summarize Document</h3>
+                <p class="feature-card__desc">Generate a concise AI-driven summary of long documents, research papers, and reports.</p>
+            </a>
+
+            <a href="#" class="feature-card">
+                <div class="feature-card__icon-wrapper feature-card__icon-wrapper--blue">
+                    <span class="material-symbols-rounded">translate</span>
+                </div>
+                <h3 class="feature-card__title">Translate Document</h3>
+                <p class="feature-card__desc">Convert PDFs into over 100 languages while strictly preserving the original layout.</p>
+            </a>
+
+            <a href="#" class="feature-card">
+                <div class="feature-card__icon-wrapper feature-card__icon-wrapper--purple">
+                    <span class="material-symbols-rounded">image</span>
+                </div>
+                <h3 class="feature-card__title">Extract Images</h3>
+                <p class="feature-card__desc">Identify and extract all embedded media from your PDF into a clean, organized archive.</p>
+            </a>
+
+            <a href="#" class="feature-card">
+                <div class="feature-card__icon-wrapper feature-card__icon-wrapper--aqua">
+                    <span class="material-symbols-rounded">link</span>
+                </div>
+                <h3 class="feature-card__title">Extract Links</h3>
+                <p class="feature-card__desc">Harvest all hyperlinks, citations, and references into a structured, exportable format.</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- ============ RECENT JOBS ============ -->
+    <section class="dash-section" aria-label="Recent Activity">
+        <div class="dash-section__head">
+            <h2 class="dash-section__title">Recent Activity</h2>
+            <a href="#" class="dash-section__link">View all records &rarr;</a>
+        </div>
+        
+        <div class="table-card">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Document Name</th>
+                        <th>Operation</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th class="dash-table__right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in recent_jobs %}
+                    <tr>
+                        <td class="dash-table__file">
+                            <span class="material-symbols-rounded">picture_as_pdf</span>
+                            {{ job.original_filename }}
+                        </td>
+                        <td>
+                            <span class="badge badge--{{ job.status_color }}">{{ job.get_output_format_display }}</span>
+                        </td>
+                        <td>
+                            <div class="status-indicator">
+                                <span class="status-dot status-dot--{{ job.status_color }}"></span>
+                                {{ job.status|title }}
+                            </div>
+                        </td>
+                        <td class="dash-table__mono">{{ job.created_at|timesince }} ago</td>
+                        <td class="dash-table__right">
+                            {% if job.status == "success" %}
+                                <a href="{{ job.result_file.url }}" class="btn btn--ghost btn--sm" download>
+                                    Download
+                                </a>
+                            {% else %}
+                                <button class="btn btn--ghost btn--sm" disabled>
+                                    Unavailable
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="dash-table__empty">
+                            <span class="material-symbols-rounded">history</span>
+                            <p>No recent activity. Select a tool above to begin.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
