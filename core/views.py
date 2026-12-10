@@ -28,13 +28,21 @@ def files_view(request):
     if request.method == 'POST':
         if request.user.is_authenticated:
             form = DocumentUploadForm(request.POST, request.FILES)
+            print('POST: ',request.POST)
+            print('FILES: ', request.FILES)
             if form.is_valid():
                 document = form.save(commit=False)
                 document.user = request.user
+                if not document.title and 'file' in request.FILES:
+                    document.title = request.FILES['file'].name
+                
                 document.save()
                 return redirect('files')
+    documents = Document.objects.filter(user = request.user).order_by('-uploaded_at')
     context = {
         'form': form
     }
+    if documents:
+        context['documents'] = documents
     return render(request, 'core/files.html', context)
 
