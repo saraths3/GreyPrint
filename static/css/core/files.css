@@ -1,0 +1,235 @@
+/* ============================================================
+   FILES MAIN LAYOUT
+   ============================================================ */
+.files-main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+}
+
+/* ============ HEADER ============ */
+.files-header { margin-bottom: 32px; }
+.files-header__title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px;
+  color: var(--gb-fg);
+}
+.files-header__sub {
+  font-size: 15px;
+  color: var(--gb-fg-dim);
+  margin: 0;
+}
+
+/* ============ UPLOAD FORM ============ */
+.upload-section {
+  background: var(--gb-bg-soft);
+  border: 1px solid var(--gb-bg-hover);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 48px;
+}
+.upload-form__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.upload-form__field {
+  flex: 1;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.upload-form__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gb-fg-dim);
+}
+.upload-form__submit {
+  height: 42px;
+}
+
+/* Style Django's default input fields to match Gruvbox */
+.upload-form__field input[type="text"],
+.upload-form__field input[type="file"] {
+  width: 100%;
+  background: var(--gb-bg-card);
+  border: 1px solid var(--gb-bg-hover);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--gb-fg);
+  outline: none;
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.upload-form__field input[type="text"]:focus {
+  border-color: var(--gb-green);
+  box-shadow: 0 0 0 3px rgba(184, 187, 38, 0.15);
+}
+.upload-form__field input[type="file"]::file-selector-button {
+  background: var(--gb-bg-hover);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 4px 12px;
+  color: var(--gb-fg);
+  font-weight: 500;
+  cursor: pointer;
+  margin-right: 12px;
+  transition: background 150ms;
+}
+.upload-form__field input[type="file"]::file-selector-button:hover {
+  background: var(--gb-fg-muted);
+  color: var(--gb-bg);
+}
+
+/* ============ GALLERY SECTION ============ */
+.gallery-section__title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 20px;
+  color: var(--gb-fg);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+/* ============ FILE CARD ============ */
+.file-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--gb-bg-soft);
+  border: 1px solid var(--gb-bg-hover);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color 150ms, transform 150ms, box-shadow 150ms;
+}
+.file-card:hover {
+  border-color: var(--gb-fg-muted);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Preview Area */
+.file-card__preview {
+  height: 160px;
+  background: var(--gb-bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--gb-bg-hover);
+  overflow: hidden;
+}
+.file-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.file-card__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  background: var(--gb-bg-soft);
+  display: grid;
+  place-items: center;
+  color: var(--gb-fg-muted);
+}
+.file-card__icon .material-symbols-rounded { font-size: 32px; }
+.file-card__icon--pdf {
+  color: var(--gb-red);
+  background: rgba(251, 73, 52, 0.1);
+}
+
+/* Body / Meta */
+.file-card__body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.file-card__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--gb-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.file-card__meta {
+  font-size: 12px;
+  color: var(--gb-fg-muted);
+  margin: 0 0 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Actions */
+.file-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.file-card__btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  background: var(--gb-bg-card);
+  border: 1px solid var(--gb-bg-hover);
+  justify-content: center;
+}
+.file-card__btn:hover {
+  background: var(--gb-bg-hover);
+  color: var(--gb-fg);
+}
+.file-card__btn .material-symbols-rounded { font-size: 18px; }
+
+/* ============ EMPTY STATE ============ */
+.gallery-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 20px;
+  background: var(--gb-bg-soft);
+  border: 1px dashed var(--gb-bg-hover);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--gb-fg-dim);
+}
+.gallery-empty .material-symbols-rounded {
+  font-size: 48px;
+  color: var(--gb-fg-muted);
+  margin-bottom: 12px;
+}
+.gallery-empty h3 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  margin: 0 0 4px;
+  color: var(--gb-fg);
+}
+.gallery-empty p { margin: 0; font-size: 14px; }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 767px) {
+  .files-main { padding: 32px 16px 64px; }
+  
+  .upload-section { padding: 16px; }
+  .upload-form__row { flex-direction: column; gap: 12px; }
+  .upload-form__field { min-width: 100%; }
+  .upload-form__submit { width: 100%; }
+
+  .gallery-grid { grid-template-columns: 1fr; }
+}

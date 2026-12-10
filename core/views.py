@@ -3,6 +3,8 @@ from .models import Document
 from .forms import DocumentUploadForm
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
+from django.views.decorators.clickjacking import xframe_options_sameorigin
+
 
 
 
@@ -22,7 +24,10 @@ def dashboard_view(request):
     }
     return render(request, "core/dashboard.html", context)
 
+
+
 @login_required(login_url='home')
+@xframe_options_sameorigin
 def files_view(request):
     form = DocumentUploadForm()
     if request.method == 'POST':

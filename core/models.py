@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
+from django.core.validators import FileExtensionValidator
 
 User = settings.AUTH_USER_MODEL
 
@@ -17,7 +18,10 @@ class Document(models.Model):
         on_delete=models.CASCADE,
         related_name="documents",
     )
-    file = models.FileField(upload_to=document_file_path)
+    file = models.FileField(
+        upload_to=document_file_path,
+        
+    )
     title = models.CharField(max_length=255, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 

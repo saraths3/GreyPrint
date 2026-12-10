@@ -1,32 +1,102 @@
 {% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {% block title %}Files · GreyPrint{% endblock %}
-    {% block extra_css %}
-        <link rel="stylesheet" href="{% static 'css/core/files.css' %}">
-    {% endblock extra_css %}
-</head>
-<body>
-    {% block content %}
-    <main>
-        <form action="" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <span>Upload Documents</span>
-            <div>
-                {{form.title}}
-            </div>
-            <div>
-                {{form.file}}
-            </div>
-            
-            <button type="submit">Store Document</button>
-        </form>
-    </main>
-    {% endblock content %}
 
-</body>
-</html>
+{% block title %}Files · GreyPrint{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/core/files.css' %}">
+{% endblock extra_head %}
+
+{% block content %}
+<div class="files-main">
+
+    <!-- ============ HEADER ============ -->
+    <header class="files-header">
+        <h1 class="files-header__title">Documents</h1>
+        <p class="files-header__sub">Upload and manage your PDF and image files.</p>
+    </header>
+
+    <!-- ============ UPLOAD FORM ============ -->
+    <section class="upload-section">
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+            {% csrf_token %}
+            
+            <div class="upload-form__row">
+                <div class="upload-form__field">
+                    <label for="{{ form.title.id_for_label }}" class="upload-form__label">Document Title</label>
+                    {{ form.title }}
+                </div>
+                
+                <div class="upload-form__field">
+                    <label for="{{ form.file.id_for_label }}" class="upload-form__label">Select File</label>
+                    <div class="file-input-wrapper">
+                        {{ form.file }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn--primary upload-form__submit">
+                    <span class="material-symbols-rounded">upload</span>
+                    Upload
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- ============ DOCUMENT GALLERY ============ -->
+    <section class="gallery-section">
+        <h2 class="gallery-section__title">Your Files</h2>
+        
+        <div class="gallery-grid">
+            {% for document in documents %}
+                <div class="file-card">
+                    
+                    <!-- Preview Area -->
+                    <div class="file-card__preview">
+                        {% if document.file.url|lower|slice:"-3:" == "pdf" %}
+                            <!-- PDF Placeholder -->
+                            <div class="file-card__icon file-card__icon--pdf">
+                                <span class="material-symbols-rounded">picture_as_pdf</span>
+                            </div>
+                        {% elif document.file.url|lower|slice:"-3:" == "png" or document.file.url|lower|slice:"-3:" == "jpg" or document.file.url|lower|slice:"-4:" == "jpeg" or document.file.url|lower|slice:"-3:" == "gif" %}
+                            <!-- Image Thumbnail -->
+                            <img src="{{ document.file.url }}" alt="{{ document.title }}" class="file-card__img" loading="lazy" />
+                        {% else %}
+                            <!-- Generic File -->
+                            <div class="file-card__icon">
+                                <span class="material-symbols-rounded">draft</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Meta Area -->
+                    <div class="file-card__body">
+                        <h3 class="file-card__title" title="{{ document.title }}">{{ document.title }}</h3>
+                        <p class="file-card__meta">
+                            <!-- Basic file extension display -->
+                            {{ document.file.url|slice:"-3:"|upper }} Document
+                        </p>
+                        
+                        <div class="file-card__actions">
+                            <a href="{{ document.file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm file-card__btn">
+                                <span class="material-symbols-rounded">open_in_new</span>
+                                View
+                            </a>
+                            <a href="{{ document.file.url }}" download class="btn btn--ghost btn--sm file-card__btn">
+                                <span class="material-symbols-rounded">download</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <!-- Empty State -->
+                <div class="gallery-empty">
+                    <span class="material-symbols-rounded">folder_open</span>
+                    <h3>No documents yet</h3>
+                    <p>Upload your first file using the form above.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock content %}
