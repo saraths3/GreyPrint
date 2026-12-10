@@ -50,19 +50,35 @@ def files_view(request):
         context['documents'] = documents
     return render(request, 'core/files.html', context)
 
-@login_required(login_url='home')
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+
+
+@login_required(login_url="home")
 def document_update_view(request, pk):
-    document = get_object_or_404(Document, pk = pk)
-    if request.method == 'POST':
+    document = get_object_or_404(Document, pk=pk)
+    if request.method == "POST":
         form = DocumentUploadForm(request.POST, request.FILES, instance=document)
         if form.is_valid():
             form.save()
-            return redirect('files')
+            return redirect("files")
     else:
         form = DocumentUploadForm(instance=document)
-    return render(request, 'core/document_update.html', {'from': form, 'document': document})
+    context = {
+                "form": form,
+                "document": document,
+                "ALLOWED_EXTENSIONS": ["pdf", "png", "jpg", "jpeg"],
+    }
+    return render(
+        request,
+        "core/document_update.html",
+        context,
+        )
 
 @login_required(login_url='home')
 def document_delete_view(request, pk):
+    document = get_object_or_404(Document, pk = pk, user = request.user)
+    if request.method == 'POST':
+        document.delete()
 
     return redirect('files')

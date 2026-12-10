@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Document · GreyPrint{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/core/document_update.css' %}">
+{% endblock extra_head %}
+
+{% block content %}
+<div class="update-main">
+
+    <!-- ============ HEADER ============ -->
+    <header class="update-header">
+        <div class="update-header__content">
+            <div class="update-header__breadcrumb">
+                <a href="{% url 'files' %}">Documents</a>
+                <span class="material-symbols-rounded">chevron_right</span>
+                <span>Edit</span>
+            </div>
+            <h1 class="update-header__title">Edit Document</h1>
+            <p class="update-header__sub">Update the metadata or replace the file for this document.</p>
+        </div>
+    </header>
+
+    <!-- ============ FORM CARD ============ -->
+    <section class="update-card">
+        <form method="post" enctype="multipart/form-data" class="update-form" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="update-grid">
+                <!-- Left: Title -->
+                <div class="update-col">
+                    <div class="field-group">
+                        <label for="{{ form.title.id_for_label }}" class="field-label">Document Title</label>
+                        <div class="field-input-wrapper">
+                            {{ form.title }}
+                        </div>
+                        {% if form.title.errors %}
+                            <p class="field-error">{{ form.title.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Current file info -->
+                    {% if document.file %}
+                        <div class="current-file">
+                            <span class="current-file__label">Current File</span>
+                            <div class="current-file__box">
+                                <span class="material-symbols-rounded">description</span>
+                                <div class="current-file__info">
+                                    <span class="current-file__name">{{ document.file.name|cut:"documents/" }}</span>
+                                    <a href="{{ document.file.url }}" target="_blank" rel="noopener noreferrer" class="current-file__link">
+                                        View original
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Right: File replacement -->
+                <div class="update-col">
+                    <div class="field-group">
+                        <label for="{{ form.file.id_for_label }}" class="field-label">
+                            Replace File <span class="field-optional">(optional)</span>
+                        </label>
+
+                        <div class="dropzone" id="dropzone" aria-label="Upload replacement file">
+                            <input type="file"
+                                   name="{{ form.file.name }}"
+                                   id="{{ form.file.id_for_label }}"
+                                   class="dropzone__input"
+                                   accept="{% for ext in ALLOWED_EXTENSIONS %}.{{ ext|cut:'.' }}{% if not forloop.last %},{% endif %}{% endfor %}" />
+
+                            <div class="dropzone__content">
+                                <span class="material-symbols-rounded dropzone__icon">cloud_upload</span>
+                                <div class="dropzone__text">
+                                    <strong>Click to upload</strong> or drag and drop
+                                </div>
+                                <div class="dropzone__hint" id="fileHint">
+                                    {% if ALLOWED_EXTENSIONS %}
+                                        Supported formats: {{ ALLOWED_EXTENSIONS|join:", "|upper }}
+                                    {% else %}
+                                        Maximum file size: 20 MB.
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="dropzone__preview" id="filePreview" style="display: none;">
+                                <span class="material-symbols-rounded">description</span>
+                                <span class="dropzone__filename" id="fileName"></span>
+                                <button type="button" class="dropzone__clear" id="clearFile" aria-label="Clear selection">
+                                    <span class="material-symbols-rounded">close</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {% if form.file.errors %}
+                            <p class="field-error">{{ form.file.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============ ACTION BAR ============ -->
+            <div class="update-actions">
+                <a href="{% url 'files' %}" class="btn btn--ghost">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn--primary">
+                    <span class="material-symbols-rounded">save</span>
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </section>
+
+</div>
+
+<!-- ============ ALLOWED EXTENSIONS → JS ============ -->
+{% if ALLOWED_EXTENSIONS %}
+    <script id="allowed-extensions" type="application/json">
+        [{% for ext in ALLOWED_EXTENSIONS %}"{{ ext|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+    </script>
+{% else %}
+    <script id="allowed-extensions" type="application/json">[]</script>
+{% endif %}
+
+<!-- ============ DROPZONE JS ============ -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dropzone        = document.getElementById('dropzone');
+    const fileInput       = document.getElementById('{{ form.file.id_for_label }}');
+    const filePreview     = document.getElementById('filePreview');
+    const fileNameDisp    = document.getElementById('fileName');
+    const dropzoneContent = dropzone ? dropzone.querySelector('.dropzone__content') : null;
+    const clearBtn        = document.getElementById('clearFile');
+    const hintEl          = document.getElementById('fileHint');
+
+    if (!dropzone || !fileInput) return;
+
+    const MAX_BYTES = 20 * 1024 * 1024;
+
+    let ALLOWED = [];
+    try {
+        ALLOWED = JSON.parse(document.getElementById('allowed-extensions').textContent) || [];
+    } catch (e) {
+        ALLOWED = [];
+    }
+
+    const ALLOWED_SET = new Set(
+        (Array.isArray(ALLOWED) ? ALLOWED : [])
+            .map(ext => String(ext).toLowerCase().replace(/^\./, ''))
+    );
+
+    function getExtension(filename) {
+        const parts = filename.toLowerCase().split('.');
+        return parts.length > 1 ? parts.pop() : '';
+    }
+
+    function clearFileOnly() {
+        fileInput.value = '';
+        if (dropzoneContent) dropzoneContent.style.display = 'flex';
+        if (filePreview) filePreview.style.display = 'none';
+        dropzone.classList.remove('dropzone--has-file');
+    }
+
+    function resetSelection() {
+        clearFileOnly();
+        if (hintEl) {
+            hintEl.style.color = '';
+            hintEl.textContent = ALLOWED_SET.size
+                ? 'Supported formats: ' + [...ALLOWED_SET].join(', ').toUpperCase()
+                : 'Maximum file size: 20 MB.';
+        }
+    }
+
+    function validateFile(file) {
+        const ext = getExtension(file.name);
+        if (ALLOWED_SET.size && !ALLOWED_SET.has(ext)) {
+            showPreviewError(`"${ext || 'no extension'}" is not allowed. Supported: ${[...ALLOWED_SET].join(', ')}`);
+            return false;
+        }
+        if (file.size > MAX_BYTES) {
+            showPreviewError('File is larger than 20 MB.');
+            return false;
+        }
+        return true;
+    }
+
+    function showPreviewError(msg) {
+        clearFileOnly();
+        if (hintEl) {
+            hintEl.textContent = msg;
+            hintEl.style.color = 'var(--gb-red)';
+        }
+    }
+
+    function showPreview(name) {
+        if (fileNameDisp) fileNameDisp.textContent = name;
+        if (dropzoneContent) dropzoneContent.style.display = 'none';
+        if (filePreview) filePreview.style.display = 'flex';
+        dropzone.classList.add('dropzone--has-file');
+        if (hintEl) hintEl.style.color = '';
+    }
+
+    dropzone.addEventListener('click', (e) => {
+        if (e.target.closest('.dropzone__clear')) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
+        if (e.target !== fileInput) {
+            fileInput.click();
+        }
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (!fileInput.files.length) {
+            resetSelection();
+            return;
+        }
+        if (!validateFile(fileInput.files[0])) return;
+        showPreview(fileInput.files[0].name);
+    });
+
+    ['dragenter', 'dragover'].forEach(evt =>
+        dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropzone.classList.add('dropzone--dragover');
+        })
+    );
+
+    ['dragleave', 'drop'].forEach(evt =>
+        dropzone.addEventListener(evt, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (evt === 'dragleave' && dropzone.contains(e.relatedTarget)) return;
+            dropzone.classList.remove('dropzone--dragover');
+        })
+    );
+
+    dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (!files.length) return;
+        if (!validateFile(files[0])) return;
+
+        try {
+            const dt = new DataTransfer();
+            dt.items.add(files[0]);
+            fileInput.files = dt.files;
+        } catch {
+            showPreviewError('Your browser does not support drag & drop.');
+            return;
+        }
+
+        showPreview(files[0].name);
+    });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            resetSelection();
+        });
+    }
+});
+</script>
+{% endblock content %}
