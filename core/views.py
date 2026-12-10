@@ -28,14 +28,11 @@ def dashboard_view(request):
 
 
 @login_required(login_url='home')
-@xframe_options_sameorigin
 def files_view(request):
     form = DocumentUploadForm()
     if request.method == 'POST':
         if request.user.is_authenticated:
             form = DocumentUploadForm(request.POST, request.FILES)
-            print('POST: ',request.POST)
-            print('FILES: ', request.FILES)
             if form.is_valid():
                 document = form.save(commit=False)
                 document.user = request.user
@@ -53,3 +50,19 @@ def files_view(request):
         context['documents'] = documents
     return render(request, 'core/files.html', context)
 
+@login_required(login_url='home')
+def document_update_view(request, pk):
+    document = get_object_or_404(Document, pk = pk)
+    if request.method == 'POST':
+        form = DocumentUploadForm(request.POST, request.FILES, instance=document)
+        if form.is_valid():
+            form.save()
+            return redirect('files')
+    else:
+        form = DocumentUploadForm(instance=document)
+    return render(request, 'core/document_update.html', {'from': form, 'document': document})
+
+@login_required(login_url='home')
+def document_delete_view(request, pk):
+
+    return redirect('files')

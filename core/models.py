@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from django.utils import timezone
 from django.core.validators import FileExtensionValidator
+from uuid import uuid4
 
 User = settings.AUTH_USER_MODEL
 
@@ -15,6 +16,7 @@ def document_file_path(instance, filename):
     return f"documents/{formatted_now()}/{user_part}/{filename}"
 
 class Document(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,

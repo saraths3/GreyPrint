@@ -55,7 +55,6 @@
   min-width: 0;
 }
 
-/* Field Groups */
 .field-group {
   display: flex;
   flex-direction: column;
@@ -70,7 +69,6 @@
   letter-spacing: 0.06em;
 }
 
-/* Standard Text Input */
 .field-input-wrapper input {
   width: 100%;
   background: var(--gb-bg-card);
@@ -124,7 +122,6 @@
   background: rgba(184, 187, 38, 0.04);
 }
 
-/* Input: invisible but non-blocking */
 .dropzone__input {
   position: absolute;
   inset: 0;
@@ -173,7 +170,6 @@
   letter-spacing: 0.02em;
 }
 
-/* File Preview State */
 .dropzone__preview {
   display: flex;
   align-items: center;
@@ -293,7 +289,6 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* Preview Area */
 .file-card__preview {
   height: 140px;
   background: var(--gb-bg-card);
@@ -330,7 +325,6 @@
   background: rgba(251, 73, 52, 0.1);
 }
 
-/* Meta Area */
 .file-card__body {
   padding: 16px;
   display: flex;
@@ -356,23 +350,33 @@
   font-family: var(--font-mono);
 }
 
-/* Actions */
+/* ============================================================
+   FILE CARD ACTIONS (View / Edit / Delete)
+   ============================================================ */
 .file-card__actions {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
   margin-top: auto;
 }
 
 .file-card__btn {
-  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 8px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 500;
   background: var(--gb-bg-card);
   border: 1px solid var(--gb-bg-hover);
-  justify-content: center;
   color: var(--gb-fg-dim);
+  text-decoration: none;
+  cursor: pointer;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+  white-space: nowrap;
+  min-height: 32px;
 }
 
 .file-card__btn:hover {
@@ -382,7 +386,43 @@
 }
 
 .file-card__btn .material-symbols-rounded {
+  font-size: 16px;
+}
+
+/* Icon-only buttons (edit/delete) */
+.file-card__btn--icon {
+  padding: 8px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.file-card__btn--icon .material-symbols-rounded {
   font-size: 18px;
+}
+
+/* Edit variant — neutral by default */
+.file-card__btn--edit {
+  color: var(--gb-fg-dim);
+}
+
+.file-card__btn--edit:hover {
+  color: var(--gb-yellow);
+  border-color: rgba(250, 189, 47, 0.4);
+  background: rgba(250, 189, 47, 0.08);
+}
+
+/* Delete variant — muted, turns red on hover */
+.file-card__btn--delete {
+  color: var(--gb-fg-muted);
+  background: transparent;
+  border-color: transparent;
+}
+
+.file-card__btn--delete:hover {
+  color: var(--gb-red);
+  background: rgba(251, 73, 52, 0.1);
+  border-color: rgba(251, 73, 52, 0.3);
 }
 
 /* ============================================================
@@ -423,6 +463,52 @@
 }
 
 /* ============================================================
+   MODAL / DELETE CONFIRMATION (future-proof)
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal {
+  background: var(--gb-bg-soft);
+  border: 1px solid var(--gb-bg-hover);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal__title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  color: var(--gb-fg);
+}
+
+.modal__desc {
+  font-size: 14px;
+  color: var(--gb-fg-dim);
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.modal__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 991px) {
@@ -459,9 +545,5 @@
 
   .gallery-grid {
     grid-template-columns: 1fr;
-  }
-
-  .file-card__actions {
-    flex-direction: row;
   }
 }

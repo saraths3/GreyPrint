@@ -10,32 +10,42 @@
 {% block content %}
 <div class="files-main">
 
+    <!-- ============ HEADER ============ -->
     <header class="files-header">
-        <h1 class="files-header__title">Document Library</h1>
-        <p class="files-header__sub">Upload, manage, and access your organization's files securely.</p>
+        <div class="files-header__content">
+            <h1 class="files-header__title">Document Library</h1>
+            <p class="files-header__sub">Upload, manage, and access your organization's files securely.</p>
+        </div>
     </header>
 
+    <!-- ============ UPLOAD SECTION ============ -->
     <section class="upload-section">
         <form method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
             {% csrf_token %}
 
             <div class="upload-grid">
+                <!-- Left Column: Metadata -->
                 <div class="upload-col">
                     <div class="field-group">
-                        <label for="{{ form.title.id_for_label }}" class="field-label">Document Title</label>
-                        <div class="field-input-wrapper">{{ form.title }}</div>
+                        <label for="{{ form.title.id_for_label }}" class="field-label">
+                            Document Title
+                        </label>
+                        <div class="field-input-wrapper">
+                            {{ form.title }}
+                        </div>
                         {% if form.title.errors %}
                             <p class="field-error">{{ form.title.errors.0 }}</p>
                         {% endif %}
                     </div>
                 </div>
 
+                <!-- Right Column: File Dropzone -->
                 <div class="upload-col">
                     <div class="field-group">
                         <label class="field-label">File Attachment</label>
 
-                        <div class="dropzone" id="dropzone" role="button" tabindex="0"
-                             aria-label="Upload a file">
+                        <!-- Custom Dropzone -->
+                        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a file">
                             <input type="file"
                                    name="{{ form.file.name }}"
                                    id="{{ form.file.id_for_label }}"
@@ -45,7 +55,9 @@
 
                             <div class="dropzone__content">
                                 <span class="material-symbols-rounded dropzone__icon">cloud_upload</span>
-                                <div class="dropzone__text"><strong>Click to upload</strong> or drag and drop</div>
+                                <div class="dropzone__text">
+                                    <strong>Click to upload</strong> or drag and drop
+                                </div>
                                 <div class="dropzone__hint" id="fileHint">
                                     {% if ALLOWED_EXTENSIONS %}
                                         Supported formats: {{ ALLOWED_EXTENSIONS|join:", "|upper }}
@@ -69,6 +81,7 @@
                 </div>
             </div>
 
+            <!-- Action Bar -->
             <div class="upload-actions">
                 <p class="upload-actions__hint">All uploads are encrypted and scanned for security.</p>
                 <button type="submit" class="btn btn--primary">
@@ -79,6 +92,7 @@
         </form>
     </section>
 
+    <!-- ============ DOCUMENT GALLERY ============ -->
     <section class="gallery-section">
         <div class="gallery-section__head">
             <h2 class="gallery-section__title">Recent Files</h2>
@@ -88,8 +102,9 @@
         <div class="gallery-grid">
             {% for document in documents %}
                 <div class="file-card">
+
+                    <!-- Preview Area -->
                     <div class="file-card__preview">
-                        {# Safer ext check: uses file.name (no query strings) and explicit .jpeg/.webp #}
                         {% with lower=document.file.name|lower %}
                             {% if lower|slice:"-4:" == ".pdf" %}
                                 <div class="file-card__icon file-card__icon--pdf">
@@ -107,21 +122,46 @@
                         {% endwith %}
                     </div>
 
+                    <!-- Meta Area -->
                     <div class="file-card__body">
                         <h3 class="file-card__title" title="{{ document.title }}">{{ document.title }}</h3>
                         <p class="file-card__meta">Added recently</p>
 
+                        <!-- Actions -->
                         <div class="file-card__actions">
+
+                            <!-- View -->
                             <a href="{{ document.file.url }}"
                                target="_blank" rel="noopener noreferrer"
-                               class="btn btn--ghost btn--sm file-card__btn">
+                               class="file-card__btn file-card__btn--view">
                                 <span class="material-symbols-rounded">open_in_new</span>
                                 View
                             </a>
-                            <a href="{{ document.file.url }}" download
-                               class="btn btn--ghost btn--sm file-card__btn">
-                                <span class="material-symbols-rounded">download</span>
-                            </a>
+
+                            <!-- Edit -->
+                            {% if document.pk %}
+                                <a href="{% url 'document_update' document.pk %}"
+                                   class="file-card__btn file-card__btn--edit">
+                                    <span class="material-symbols-rounded">edit</span>
+                                    Edit
+                                </a>
+                            {% endif %}
+
+                            <!-- Delete -->
+                            {% if document.pk %}
+                                <form method="post"
+                                      action="{% url 'document_delete' document.pk %}"
+                                      class="file-card__btn--delete-form"
+                                      onsubmit="return confirm('Delete “{{ document.title|escapejs }}”? This cannot be undone.');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="file-card__btn file-card__btn--icon file-card__btn--delete"
+                                            aria-label="Delete {{ document.title }}">
+                                        <span class="material-symbols-rounded">delete</span>
+                                    </button>
+                                </form>
+                            {% endif %}
+
                         </div>
                     </div>
                 </div>
@@ -134,9 +174,12 @@
             {% endfor %}
         </div>
     </section>
+
 </div>
 
-<!-- Pass ALLOWED_EXTENSIONS to JS safely (no template injection, no SyntaxError) -->
+<!-- ============================================================
+     ALLOWED_EXTENSIONS → JS (safe, no template injection)
+     ============================================================ -->
 {% if ALLOWED_EXTENSIONS %}
     <script id="allowed-extensions" type="application/json">
         [{% for ext in ALLOWED_EXTENSIONS %}"{{ ext|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
@@ -145,6 +188,9 @@
     <script id="allowed-extensions" type="application/json">[]</script>
 {% endif %}
 
+<!-- ============================================================
+     DROPZONE INTERACTION
+     ============================================================ -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const dropzone        = document.getElementById('dropzone');
@@ -215,27 +261,35 @@ document.addEventListener('DOMContentLoaded', () => {
             : 'Maximum file size: 20 MB.';
     }
 
+    /* Click → open file dialog, avoid double-fire when input is clicked directly */
     dropzone.addEventListener('click', (e) => {
         if (e.target === fileInput || e.target.closest('.dropzone__clear')) return;
         fileInput.click();
     });
 
+    /* Keyboard accessibility */
     dropzone.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+        }
     });
 
+    /* Standard file selection */
     fileInput.addEventListener('change', () => {
         if (!fileInput.files.length) return resetSelection();
         if (!validateFile(fileInput.files[0])) return resetSelection();
         showPreview(fileInput.files[0].name);
     });
 
+    /* Drag-over visuals */
     ['dragenter', 'dragover'].forEach(evt =>
         dropzone.addEventListener(evt, (e) => {
             e.preventDefault(); e.stopPropagation();
             dropzone.classList.add('dropzone--dragover');
         })
     );
+
     ['dragleave', 'drop'].forEach(evt =>
         dropzone.addEventListener(evt, (e) => {
             e.preventDefault(); e.stopPropagation();
@@ -244,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     );
 
+    /* Drop — validate before assigning */
     dropzone.addEventListener('drop', (e) => {
         const files = e.dataTransfer.files;
         if (!files.length) return;
@@ -262,8 +317,10 @@ document.addEventListener('DOMContentLoaded', () => {
         showPreview(files[0].name);
     });
 
+    /* Clear selection */
     clearBtn.addEventListener('click', (e) => {
-        e.preventDefault(); e.stopPropagation();
+        e.preventDefault();
+        e.stopPropagation();
         resetSelection();
     });
 });
