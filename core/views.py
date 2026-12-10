@@ -1,9 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Document
+from .models import Document, ALLOWED_EXTENSIONS
 from .forms import DocumentUploadForm
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
 from django.views.decorators.clickjacking import xframe_options_sameorigin
+
 
 
 
@@ -45,7 +46,8 @@ def files_view(request):
                 return redirect('files')
     documents = Document.objects.filter(user = request.user).order_by('-uploaded_at')
     context = {
-        'form': form
+        'form': form,
+        'ALLOWED_EXTENSIONS': ALLOWED_EXTENSIONS,
     }
     if documents:
         context['documents'] = documents

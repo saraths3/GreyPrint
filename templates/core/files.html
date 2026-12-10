@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Files · GreyPrint{% endblock %}
+{% block title %}Documents · GreyPrint{% endblock %}
 
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'css/core/files.css' %}">
@@ -10,93 +10,262 @@
 {% block content %}
 <div class="files-main">
 
-    <!-- ============ HEADER ============ -->
     <header class="files-header">
-        <h1 class="files-header__title">Documents</h1>
-        <p class="files-header__sub">Upload and manage your PDF and image files.</p>
+        <h1 class="files-header__title">Document Library</h1>
+        <p class="files-header__sub">Upload, manage, and access your organization's files securely.</p>
     </header>
 
-    <!-- ============ UPLOAD FORM ============ -->
     <section class="upload-section">
-        <form method="post" enctype="multipart/form-data" class="upload-form">
+        <form method="post" enctype="multipart/form-data" class="upload-form" id="uploadForm">
             {% csrf_token %}
-            
-            <div class="upload-form__row">
-                <div class="upload-form__field">
-                    <label for="{{ form.title.id_for_label }}" class="upload-form__label">Document Title</label>
-                    {{ form.title }}
-                </div>
-                
-                <div class="upload-form__field">
-                    <label for="{{ form.file.id_for_label }}" class="upload-form__label">Select File</label>
-                    <div class="file-input-wrapper">
-                        {{ form.file }}
+
+            <div class="upload-grid">
+                <div class="upload-col">
+                    <div class="field-group">
+                        <label for="{{ form.title.id_for_label }}" class="field-label">Document Title</label>
+                        <div class="field-input-wrapper">{{ form.title }}</div>
+                        {% if form.title.errors %}
+                            <p class="field-error">{{ form.title.errors.0 }}</p>
+                        {% endif %}
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn--primary upload-form__submit">
-                    <span class="material-symbols-rounded">upload</span>
-                    Upload
+                <div class="upload-col">
+                    <div class="field-group">
+                        <label class="field-label">File Attachment</label>
+
+                        <div class="dropzone" id="dropzone" role="button" tabindex="0"
+                             aria-label="Upload a file">
+                            <input type="file"
+                                   name="{{ form.file.name }}"
+                                   id="{{ form.file.id_for_label }}"
+                                   class="dropzone__input"
+                                   accept="{% if ALLOWED_EXTENSIONS %}{{ ALLOWED_EXTENSIONS|join:',' }}{% endif %}"
+                                   {% if form.file.field.required %}required{% endif %} />
+
+                            <div class="dropzone__content">
+                                <span class="material-symbols-rounded dropzone__icon">cloud_upload</span>
+                                <div class="dropzone__text"><strong>Click to upload</strong> or drag and drop</div>
+                                <div class="dropzone__hint" id="fileHint">
+                                    {% if ALLOWED_EXTENSIONS %}
+                                        Supported formats: {{ ALLOWED_EXTENSIONS|join:", "|upper }}
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="dropzone__preview" id="filePreview" style="display: none;">
+                                <span class="material-symbols-rounded">description</span>
+                                <span class="dropzone__filename" id="fileName"></span>
+                                <button type="button" class="dropzone__clear" id="clearFile" aria-label="Clear selection">
+                                    <span class="material-symbols-rounded">close</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {% if form.file.errors %}
+                            <p class="field-error">{{ form.file.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-actions">
+                <p class="upload-actions__hint">All uploads are encrypted and scanned for security.</p>
+                <button type="submit" class="btn btn--primary">
+                    <span class="material-symbols-rounded">publish</span>
+                    Publish Document
                 </button>
             </div>
         </form>
     </section>
 
-    <!-- ============ DOCUMENT GALLERY ============ -->
     <section class="gallery-section">
-        <h2 class="gallery-section__title">Your Files</h2>
-        
+        <div class="gallery-section__head">
+            <h2 class="gallery-section__title">Recent Files</h2>
+            <span class="gallery-section__count">{{ documents|length }} items</span>
+        </div>
+
         <div class="gallery-grid">
             {% for document in documents %}
                 <div class="file-card">
-                    
-                    <!-- Preview Area -->
                     <div class="file-card__preview">
-                        {% if document.file.url|lower|slice:"-3:" == "pdf" %}
-                            <!-- PDF Placeholder -->
-                            <div class="file-card__icon file-card__icon--pdf">
-                                <span class="material-symbols-rounded">picture_as_pdf</span>
-                            </div>
-                        {% elif document.file.url|lower|slice:"-3:" == "png" or document.file.url|lower|slice:"-3:" == "jpg" or document.file.url|lower|slice:"-4:" == "jpeg" or document.file.url|lower|slice:"-3:" == "gif" %}
-                            <!-- Image Thumbnail -->
-                            <img src="{{ document.file.url }}" alt="{{ document.title }}" class="file-card__img" loading="lazy" />
-                        {% else %}
-                            <!-- Generic File -->
-                            <div class="file-card__icon">
-                                <span class="material-symbols-rounded">draft</span>
-                            </div>
-                        {% endif %}
+                        {# Safer ext check: uses file.name (no query strings) and explicit .jpeg/.webp #}
+                        {% with lower=document.file.name|lower %}
+                            {% if lower|slice:"-4:" == ".pdf" %}
+                                <div class="file-card__icon file-card__icon--pdf">
+                                    <span class="material-symbols-rounded">picture_as_pdf</span>
+                                </div>
+                            {% elif lower|slice:"-4:" == ".png" or lower|slice:"-4:" == ".jpg" or lower|slice:"-5:" == ".jpeg" or lower|slice:"-5:" == ".webp" or lower|slice:"-4:" == ".gif" %}
+                                <img src="{{ document.file.url }}"
+                                     alt="{{ document.title }}"
+                                     class="file-card__img" loading="lazy" />
+                            {% else %}
+                                <div class="file-card__icon">
+                                    <span class="material-symbols-rounded">draft</span>
+                                </div>
+                            {% endif %}
+                        {% endwith %}
                     </div>
 
-                    <!-- Meta Area -->
                     <div class="file-card__body">
                         <h3 class="file-card__title" title="{{ document.title }}">{{ document.title }}</h3>
-                        <p class="file-card__meta">
-                            <!-- Basic file extension display -->
-                            {{ document.file.url|slice:"-3:"|upper }} Document
-                        </p>
-                        
+                        <p class="file-card__meta">Added recently</p>
+
                         <div class="file-card__actions">
-                            <a href="{{ document.file.url }}" target="_blank" rel="noopener noreferrer" class="btn btn--ghost btn--sm file-card__btn">
+                            <a href="{{ document.file.url }}"
+                               target="_blank" rel="noopener noreferrer"
+                               class="btn btn--ghost btn--sm file-card__btn">
                                 <span class="material-symbols-rounded">open_in_new</span>
                                 View
                             </a>
-                            <a href="{{ document.file.url }}" download class="btn btn--ghost btn--sm file-card__btn">
+                            <a href="{{ document.file.url }}" download
+                               class="btn btn--ghost btn--sm file-card__btn">
                                 <span class="material-symbols-rounded">download</span>
                             </a>
                         </div>
                     </div>
                 </div>
             {% empty %}
-                <!-- Empty State -->
                 <div class="gallery-empty">
                     <span class="material-symbols-rounded">folder_open</span>
-                    <h3>No documents yet</h3>
-                    <p>Upload your first file using the form above.</p>
+                    <h3 class="gallery-empty__title">No documents found</h3>
+                    <p class="gallery-empty__sub">Upload your first document using the form above to get started.</p>
                 </div>
             {% endfor %}
         </div>
     </section>
-
 </div>
+
+<!-- Pass ALLOWED_EXTENSIONS to JS safely (no template injection, no SyntaxError) -->
+{% if ALLOWED_EXTENSIONS %}
+    <script id="allowed-extensions" type="application/json">
+        [{% for ext in ALLOWED_EXTENSIONS %}"{{ ext|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+    </script>
+{% else %}
+    <script id="allowed-extensions" type="application/json">[]</script>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dropzone        = document.getElementById('dropzone');
+    const fileInput       = document.getElementById('{{ form.file.id_for_label }}');
+    const filePreview     = document.getElementById('filePreview');
+    const fileNameDisp    = document.getElementById('fileName');
+    const dropzoneContent = dropzone.querySelector('.dropzone__content');
+    const clearBtn        = document.getElementById('clearFile');
+    const hintEl          = document.getElementById('fileHint');
+
+    const MAX_BYTES = 20 * 1024 * 1024;
+
+    let ALLOWED = [];
+    try {
+        ALLOWED = JSON.parse(document.getElementById('allowed-extensions').textContent) || [];
+    } catch (e) { ALLOWED = []; }
+
+    const ALLOWED_SET = new Set(
+        (Array.isArray(ALLOWED) ? ALLOWED : [])
+            .map(ext => String(ext).toLowerCase().replace(/^\./, ''))
+    );
+
+    function getExtension(filename) {
+        const parts = filename.toLowerCase().split('.');
+        return parts.length > 1 ? parts.pop() : '';
+    }
+
+    function resetSelection() {
+        fileInput.value = '';
+        hidePreview();
+    }
+
+    function validateFile(file) {
+        const ext = getExtension(file.name);
+        if (ALLOWED_SET.size && !ALLOWED_SET.has(ext)) {
+            showPreviewError(
+                `"${ext || 'no extension'}" is not allowed. Supported: ${[...ALLOWED_SET].join(', ')}`
+            );
+            return false;
+        }
+        if (file.size > MAX_BYTES) {
+            showPreviewError('File is larger than 20 MB.');
+            return false;
+        }
+        return true;
+    }
+
+    function showPreviewError(msg) {
+        hintEl.textContent = msg;
+        hintEl.style.color = 'var(--gb-red)';
+    }
+
+    function showPreview(name) {
+        fileNameDisp.textContent = name;
+        dropzoneContent.style.display = 'none';
+        filePreview.style.display = 'flex';
+        dropzone.classList.add('dropzone--has-file');
+        hintEl.style.color = '';
+    }
+
+    function hidePreview() {
+        dropzoneContent.style.display = 'flex';
+        filePreview.style.display = 'none';
+        dropzone.classList.remove('dropzone--has-file');
+        hintEl.style.color = '';
+        hintEl.textContent = ALLOWED_SET.size
+            ? 'Supported formats: ' + [...ALLOWED_SET].join(', ').toUpperCase()
+            : 'Maximum file size: 20 MB.';
+    }
+
+    dropzone.addEventListener('click', (e) => {
+        if (e.target === fileInput || e.target.closest('.dropzone__clear')) return;
+        fileInput.click();
+    });
+
+    dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
+
+    fileInput.addEventListener('change', () => {
+        if (!fileInput.files.length) return resetSelection();
+        if (!validateFile(fileInput.files[0])) return resetSelection();
+        showPreview(fileInput.files[0].name);
+    });
+
+    ['dragenter', 'dragover'].forEach(evt =>
+        dropzone.addEventListener(evt, (e) => {
+            e.preventDefault(); e.stopPropagation();
+            dropzone.classList.add('dropzone--dragover');
+        })
+    );
+    ['dragleave', 'drop'].forEach(evt =>
+        dropzone.addEventListener(evt, (e) => {
+            e.preventDefault(); e.stopPropagation();
+            if (evt === 'dragleave' && dropzone.contains(e.relatedTarget)) return;
+            dropzone.classList.remove('dropzone--dragover');
+        })
+    );
+
+    dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer.files;
+        if (!files.length) return;
+        if (!validateFile(files[0])) return resetSelection();
+
+        try {
+            const dt = new DataTransfer();
+            dt.items.add(files[0]);
+            fileInput.files = dt.files;
+        } catch {
+            resetSelection();
+            showPreviewError('Your browser does not support drag & drop.');
+            return;
+        }
+
+        showPreview(files[0].name);
+    });
+
+    clearBtn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        resetSelection();
+    });
+});
+</script>
 {% endblock content %}

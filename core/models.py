@@ -5,6 +5,8 @@ from django.core.validators import FileExtensionValidator
 
 User = settings.AUTH_USER_MODEL
 
+ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'webp']
+
 def formatted_now() -> str:
     return timezone.localtime().strftime("%d-%m-%y/%H-%M-%S")
 
@@ -20,7 +22,7 @@ class Document(models.Model):
     )
     file = models.FileField(
         upload_to=document_file_path,
-        validators=[FileExtensionValidator(allowed_extensions=['pdf', 'png', 'jpg', 'jpeg', 'webp'])]
+        validators=[FileExtensionValidator(allowed_extensions=ALLOWED_EXTENSIONS)]
     )
     title = models.CharField(max_length=255, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
