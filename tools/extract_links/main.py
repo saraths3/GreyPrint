@@ -2,6 +2,9 @@ import pymupdf
 from docx import Document
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 import openpyxl
+import csv
+import io
+import re
 
 def pdf_links(uploaded_file):
     doc = pymupdf.open(stream=uploaded_file.read(), filetype="pdf")
@@ -25,6 +28,7 @@ def pdf_links(uploaded_file):
         doc.close()
 
     return extracted
+
 
 
 def docx_links(uploaded_file):
@@ -102,5 +106,81 @@ def xlsx_links(uploaded_file):
                         })
     finally:
         wb.close()
+
+    return extracted
+
+
+
+URL_RE = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
+MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
+
+
+def csv_links(uploaded_file):
+    raw = uploaded_file.read()
+    text = raw.decode("utf-8-sig", errors="replace") if isinstance(raw, bytes) else str(raw)
+    reader = csv.reader(io.StringIO(text))
+
+    extracted = []
+    idx = 0
+
+    for row in reader:
+        for cell in row:
+            if not cell:
+                continue
+            cell_str = cell.strip()
+
+            for label, url in MD_LINK_RE.findall(cell_str):
+                idx += 1
+                extracted.append({
+                    "index": idx,
+                    "label": label.strip() or url.strip(),
+                    "url": url.strip().rstrip(".,;:!?)"),
+                })
+
+            for match in URL_RE.findall(cell_str):
+                url = match.rstrip(".,;:!?)")
+                idx += 1
+                extracted.append({
+                    "index": idx,
+                    "label": cell_str,
+                    "url": url,
+                })
+
+    return extracted
+
+
+
+URL_RE = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
+MD_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
+
+
+def txt_md_links(uploaded_file):
+    raw = uploaded_file.read()
+    text = raw.decode("utf-8-sig", errors="replace") if isinstance(raw, bytes) else str(raw)
+
+    extracted = []
+    idx = 0
+
+    for line in text.splitlines():
+        line_str = line.strip()
+        if not line_str:
+            continue
+
+        for label, url in MD_LINK_RE.findall(line_str):
+            idx += 1
+            extracted.append({
+                "index": idx,
+                "label": label.strip() or url.strip(),
+                "url": url.strip().rstrip(".,;:!?)"),
+            })
+
+        for match in URL_RE.findall(line_str):
+            url = match.rstrip(".,;:!?)")
+            idx += 1
+            extracted.append({
+                "index": idx,
+                "label": line_str,
+                "url": url,
+            })
 
     return extracted

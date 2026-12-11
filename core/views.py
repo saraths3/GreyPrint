@@ -4,7 +4,7 @@ from .forms import DocumentUploadForm, StaticDocumentUploadForm, ALLOWED_EXTENSI
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
 from pathlib import Path
-from tools.extract_links.main import pdf_links, docx_links, xlsx_links
+from tools.extract_links.main import pdf_links, docx_links, xlsx_links, csv_links, txt_md_links
 
 User = settings.AUTH_USER_MODEL
 
@@ -95,6 +95,10 @@ def extract_links_view(request):
                 links = docx_links(document)
             if ext == 'xlsx':
                 links = xlsx_links(document)
+            if ext == 'csv':
+                links = csv_links(document)
+            if ext == 'txt' or ext == 'md':
+                links = txt_md_links(document)
 
     context = {
         'form': form,
