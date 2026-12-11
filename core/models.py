@@ -6,7 +6,7 @@ from uuid import uuid4
 
 User = settings.AUTH_USER_MODEL
 
-ALLOWED_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'webp']
+ALLOWED_EXTENSIONS = ('pdf', 'png', 'jpg', 'jpeg', 'webp')
 
 def formatted_now() -> str:
     return timezone.localtime().strftime("%d-%m-%y/%H-%M-%S")

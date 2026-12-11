@@ -1,0 +1,299 @@
+/* ============================================================
+   EXTRACT LINKS — self-contained, no parent layout required
+   ============================================================ */
+
+.extract-main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 48px 32px 80px;
+  box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+.extract-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.extract-header__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(142, 192, 124, 0.12);
+  color: var(--gb-aqua, #8ec07c);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.extract-header__icon .material-symbols-rounded {
+  font-size: 26px;
+}
+
+.extract-header__title {
+  font-family: var(--font-display, inherit);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+  color: var(--gb-fg, #ebdbb2);
+}
+
+.extract-header__sub {
+  font-size: 15px;
+  color: var(--gb-fg-dim, #a89984);
+  margin: 0;
+  max-width: 560px;
+  line-height: 1.5;
+}
+
+/* ---------- Card ---------- */
+.extract-card {
+  background: var(--gb-bg-soft, #32302f);
+  border: 1px solid var(--gb-bg-hover, #504945);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 24px;
+  box-sizing: border-box;
+}
+
+.extract-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Field ---------- */
+.extract-main .field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.extract-main .field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gb-fg-dim, #a89984);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.extract-main .field-error {
+  font-size: 12px;
+  color: var(--gb-red, #fb4934);
+  margin: 0;
+}
+
+/* ---------- Dropzone ---------- */
+.extract-main .dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  border: 1px dashed var(--gb-bg-hover, #504945);
+  border-radius: 12px;
+  background: var(--gb-bg-card, #3c3836);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+  overflow: hidden;
+}
+
+.extract-main .dropzone:hover,
+.extract-main .dropzone--dragover {
+  border-color: var(--gb-fg-muted, #928374);
+  background: var(--gb-bg-soft, #32302f);
+}
+
+.extract-main .dropzone--has-file {
+  border-style: solid;
+  border-color: var(--gb-aqua, #8ec07c);
+  background: rgba(142, 192, 124, 0.05);
+}
+
+.extract-main .dropzone__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: none;
+}
+
+.extract-main .dropzone__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.extract-main .dropzone__icon {
+  font-size: 36px;
+  color: var(--gb-fg-muted, #928374);
+  margin-bottom: 12px;
+  transition: color 150ms ease;
+}
+
+.extract-main .dropzone:hover .dropzone__icon {
+  color: var(--gb-aqua, #8ec07c);
+}
+
+.extract-main .dropzone__text {
+  font-size: 14px;
+  color: var(--gb-fg-dim, #a89984);
+  margin-bottom: 6px;
+}
+
+.extract-main .dropzone__text strong {
+  color: var(--gb-fg, #ebdbb2);
+  font-weight: 600;
+}
+
+.extract-main .dropzone__hint {
+  font-size: 12px;
+  color: var(--gb-fg-muted, #928374);
+  font-family: var(--font-mono, monospace);
+  letter-spacing: 0.02em;
+}
+
+.extract-main .dropzone__preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  width: 100%;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.extract-main .dropzone__preview .material-symbols-rounded {
+  font-size: 24px;
+  color: var(--gb-aqua, #8ec07c);
+}
+
+.extract-main .dropzone__filename {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gb-fg, #ebdbb2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.extract-main .dropzone__clear {
+  pointer-events: auto;
+  background: var(--gb-bg-hover, #504945);
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--gb-fg-muted, #928374);
+  transition: background 150ms ease, color 150ms ease;
+  flex-shrink: 0;
+}
+
+.extract-main .dropzone__clear:hover {
+  background: var(--gb-red, #fb4934);
+  color: #282828;
+}
+
+.extract-main .dropzone__clear .material-symbols-rounded {
+  font-size: 16px;
+}
+
+/* ---------- Actions ---------- */
+.extract-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--gb-bg-hover, #504945);
+  flex-wrap: wrap;
+}
+
+.extract-actions__hint {
+  font-size: 12.5px;
+  color: var(--gb-fg-muted, #928374);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ---------- Info panel ---------- */
+.extract-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--gb-bg-soft, #32302f);
+  border: 1px solid var(--gb-bg-hover, #504945);
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.extract-info__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.extract-info__row .material-symbols-rounded {
+  font-size: 18px;
+  color: var(--gb-aqua, #8ec07c);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.extract-info__row strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gb-fg, #ebdbb2);
+  margin-bottom: 2px;
+}
+
+.extract-info__row p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--gb-fg-dim, #a89984);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+  .extract-main {
+    padding: 32px 16px 64px;
+  }
+
+  .extract-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .extract-header__title {
+    font-size: 24px;
+  }
+
+  .extract-card {
+    padding: 20px;
+  }
+
+  .extract-actions {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .extract-info {
+    grid-template-columns: 1fr;
+  }
+}
