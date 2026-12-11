@@ -1,7 +1,7 @@
 import pymupdf
 from docx import Document
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
-
+import openpyxl
 
 def pdf_links(uploaded_file):
     doc = pymupdf.open(stream=uploaded_file.read(), filetype="pdf")
@@ -75,3 +75,32 @@ def _find_hyperlink_label(doc, target_rel_id):
             if text:
                 return text
     return ""
+
+
+
+
+def xlsx_links(uploaded_file):
+    wb = openpyxl.load_workbook(uploaded_file, data_only=False)
+    extracted = []
+    idx = 0
+
+    try:
+        for sheet_name in wb.sheetnames:
+            ws = wb[sheet_name]
+            for row in ws.iter_rows():
+                for cell in row:
+                    hl = cell.hyperlink
+                    if hl and hl.target:
+                        idx += 1
+                        url = hl.target.strip()
+                        label = str(hl.display or cell.value or "").strip()
+                        extracted.append({
+                            "page": sheet_name,
+                            "index": idx,
+                            "label": label or url,
+                            "url": url,
+                        })
+    finally:
+        wb.close()
+
+    return extracted
