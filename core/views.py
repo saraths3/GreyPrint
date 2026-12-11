@@ -3,11 +3,8 @@ from .models import Document, ALLOWED_EXTENSIONS
 from .forms import DocumentUploadForm, StaticDocumentUploadForm, ALLOWED_EXTENSIONS as ALLOWED_EXTENSIONS_STATIC
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
-from django.views.decorators.clickjacking import xframe_options_sameorigin
-
-
-
-
+from pathlib import Path
+from tools.extract_links.main import pdf_links, docx_links
 
 User = settings.AUTH_USER_MODEL
 
@@ -85,13 +82,23 @@ def document_delete_view(request, pk):
 @login_required(login_url='home')
 def extract_links_view(request):
     form = StaticDocumentUploadForm()
+    links = {}
+    ext = ''
     if request.method == 'POST':
         form = StaticDocumentUploadForm(request.POST, request.FILES)
         if form.is_valid():
-            pass
+            document = form.cleaned_data['file']
+            ext = Path(document.name).suffix.lower().replace('.','')
+            if ext == 'pdf':
+                links = pdf_links(document)
+            if ext == 'docx':
+                links = docx_links(document)
+
     context = {
         'form': form,
         'ALLOWED_EXTENSIONS': ALLOWED_EXTENSIONS_STATIC,
-        'links': []
+        'ext': ext
     }
+    if links:
+        context['links'] = links
     return render(request, 'core/extract_links_static.html', context)

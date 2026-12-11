@@ -25,7 +25,7 @@
 
     <!-- ============ FORM CARD ============ -->
     <section class="extract-card">
-        <form method="post" enctype="multipart/form-data" class="extract-form">
+        <form method="post" enctype="multipart/form-data" class="extract-form" id="extractForm">
             {% csrf_token %}
 
             <div class="field-group">
@@ -67,7 +67,7 @@
 
             <div class="extract-actions">
                 <p class="extract-actions__hint">Processing usually takes 5–15 seconds.</p>
-                <button type="submit" class="btn btn--primary">
+                <button type="submit" class="btn btn--primary" id="submitBtn">
                     <span class="material-symbols-rounded">link</span>
                     Extract Links
                 </button>
@@ -75,7 +75,8 @@
         </form>
     </section>
 
-    <!-- ============ HINT PANEL ============ -->
+    <!-- ============ HINT PANEL (shown only before results) ============ -->
+    {% if not links %}
     <aside class="extract-info">
         <div class="extract-info__row">
             <span class="material-symbols-rounded">check_circle</span>
@@ -99,21 +100,129 @@
             </div>
         </div>
     </aside>
+    {% endif %}
+
+    <!-- ============ RESULTS SECTION ============ -->
+    {% if links %}
+    <section class="results-section">
+        <div class="results-section__head">
+            <div class="results-section__title-group">
+                <h2 class="results-section__title">Extracted Links</h2>
+                <span class="results-section__count">{{ links|length }} found</span>
+            </div>
+
+            <div class="results-section__actions">
+                <button type="button" class="btn btn--ghost btn--sm" id="copyAllBtn">
+                    <span class="material-symbols-rounded">content_copy</span>
+                    Copy All
+                </button>
+                <button type="button" class="btn btn--ghost btn--sm" id="downloadCsvBtn">
+                    <span class="material-symbols-rounded">download</span>
+                    Download CSV
+                </button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table class="results-table" id="resultsTable">
+                <thead>
+                    <tr>
+                        <th class="col-index">Index</th>
+                        {% if ext == 'pdf' %}
+                            <th class="col-page">Page</th>
+                        {% elif ext == 'docx' %}
+                            <th class="col-page">Section</th>
+                        {% endif %}
+                        <th class="col-label">Label</th>
+                        <th class="col-url">URL</th>
+                        <th class="col-action" aria-label="Actions"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in links %}
+                    <tr>
+                        <td class="col-index text-mono">{{ link.index }}</td>
+
+                        {% if ext == 'pdf' or ext == 'docx' %}
+                            <td class="col-page">
+                                {% if link.page %}
+                                    <span class="badge badge--page">{{ link.page }}</span>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                        {% endif %}
+
+                        <td class="col-label">
+                            {% if link.label %}
+                                {{ link.label|truncatechars:48 }}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="col-url">
+                            <a href="{{ link.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="results-table__link"
+                               title="{{ link.url }}">
+                                {{ link.url|truncatechars:72 }}
+                            </a>
+                        </td>
+
+                        <td class="col-action">
+                            <button type="button"
+                                    class="icon-btn copy-row-btn"
+                                    data-url="{{ link.url }}"
+                                    aria-label="Copy URL">
+                                <span class="material-symbols-rounded">content_copy</span>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
 
 </div>
 
 <!-- ============ ALLOWED EXTENSIONS → JS ============ -->
 {% if ALLOWED_EXTENSIONS %}
     <script id="allowed-extensions" type="application/json">
-        [{% for ext in ALLOWED_EXTENSIONS %}"{{ ext|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
+        [{% for ext_item in ALLOWED_EXTENSIONS %}"{{ ext_item|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]
     </script>
 {% else %}
     <script id="allowed-extensions" type="application/json">[]</script>
 {% endif %}
 
-<!-- ============ DROPZONE JS ============ -->
+<!-- ============ LINKS → JS (safe CSV source) ============ -->
+{% if links %}
+<script id="links-data" type="application/json">
+[
+{% for link in links %}
+    {
+        {% if ext == 'pdf' or ext == 'docx' %}"page": {{ link.page|default:0 }},{% endif %}
+        "index": {{ link.index|default:0 }},
+        "label": "{{ link.label|default:""|escapejs }}",
+        "url":   "{{ link.url|escapejs }}"
+    }{% if not forloop.last %},{% endif %}
+{% endfor %}
+]
+</script>
+{% else %}
+<script id="links-data" type="application/json">[]</script>
+{% endif %}
+
+<!-- ============ DROPZONE + RESULTS JS ============ -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+
+    /* =========================================================
+       1. DROPZONE
+       ========================================================= */
     const dropzone        = document.getElementById('dropzone');
     const fileInput       = document.getElementById('{{ form.file.id_for_label }}');
     const filePreview     = document.getElementById('filePreview');
@@ -131,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ALLOWED_SET = new Set(
         (Array.isArray(ALLOWED) ? ALLOWED : [])
-            .map(ext => String(ext).toLowerCase().replace(/^\./, ''))
+            .map(extName => String(extName).toLowerCase().replace(/^\./, ''))
     );
 
     function getExtension(filename) {
@@ -145,9 +254,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function validateFile(file) {
-        const ext = getExtension(file.name);
-        if (ALLOWED_SET.size && !ALLOWED_SET.has(ext)) {
-            showPreviewError(`"${ext || 'no extension'}" is not allowed. Supported: ${[...ALLOWED_SET].join(', ')}`);
+        const fileExt = getExtension(file.name);
+        if (ALLOWED_SET.size && !ALLOWED_SET.has(fileExt)) {
+            showPreviewError(`"${fileExt || 'no extension'}" is not allowed. Supported: ${[...ALLOWED_SET].join(', ')}`);
             return false;
         }
         if (file.size > MAX_BYTES) {
@@ -235,6 +344,121 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         resetSelection();
     });
+
+    /* =========================================================
+       2. COPY / DOWNLOAD CSV
+       ========================================================= */
+    let LINKS = [];
+    try {
+        LINKS = JSON.parse(document.getElementById('links-data').textContent) || [];
+    } catch (e) { LINKS = []; }
+
+    async function copyText(text) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+                return true;
+            }
+        } catch (e) { /* fall through */ }
+
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+    }
+
+    function flashButton(btn, icon = 'check') {
+        const original = btn.innerHTML;
+        btn.innerHTML = `<span class="material-symbols-rounded">${icon}</span> ${btn.dataset.doneText || 'Copied'}`;
+        btn.classList.add('is-success');
+        setTimeout(() => {
+            btn.innerHTML = original;
+            btn.classList.remove('is-success');
+        }, 1600);
+    }
+
+    const copyAllBtn = document.getElementById('copyAllBtn');
+    if (copyAllBtn) {
+        copyAllBtn.dataset.doneText = 'Copied';
+        copyAllBtn.addEventListener('click', async () => {
+            if (!LINKS.length) return;
+            const text = LINKS.map(l => l.url).join('\n');
+            const ok = await copyText(text);
+            if (ok) flashButton(copyAllBtn);
+            else alert('Copy failed. Your browser may block clipboard access.');
+        });
+    }
+
+    document.querySelectorAll('.copy-row-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const url = btn.dataset.url;
+            const ok = await copyText(url);
+            if (ok) {
+                btn.classList.add('is-copied');
+                const icon = btn.querySelector('.material-symbols-rounded');
+                const original = icon.textContent;
+                icon.textContent = 'check';
+                setTimeout(() => {
+                    icon.textContent = original;
+                    btn.classList.remove('is-copied');
+                }, 1400);
+            } else {
+                alert('Copy failed.');
+            }
+        });
+    });
+
+    const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+    if (downloadCsvBtn) {
+        downloadCsvBtn.addEventListener('click', () => {
+            if (!LINKS.length) return;
+
+            const escapeCsv = (v) => {
+                const s = String(v ?? '');
+                return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+            };
+
+            const hasPage = LINKS[0] && Object.prototype.hasOwnProperty.call(LINKS[0], 'page');
+            const header  = hasPage ? ['page', 'index', 'label', 'url'] : ['index', 'label', 'url'];
+            const rows = [header, ...LINKS.map(l =>
+                hasPage ? [l.page, l.index, l.label, l.url] : [l.index, l.label, l.url]
+            )];
+
+            const csv = rows.map(r => r.map(escapeCsv).join(',')).join('\r\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url  = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `greyprint-links-${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+    }
+
+    /* =========================================================
+       3. SUBMIT LOADING STATE
+       ========================================================= */
+    const form = document.getElementById('extractForm');
+    const submitBtn = document.getElementById('submitBtn');
+    if (form && submitBtn) {
+        form.addEventListener('submit', () => {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <span class="spinner" aria-hidden="true"></span>
+                Extracting…
+            `;
+        });
+    }
 });
 </script>
 {% endblock content %}
